@@ -216,7 +216,6 @@ func ClientIPFromContext(ctx context.Context) string {
 	return ip
 }
 
-// RequestURL formats the full HTTP URL for an incoming request when host info is available.
 func RequestURL(r *http.Request) string {
 	if r == nil || r.URL == nil {
 		return ""

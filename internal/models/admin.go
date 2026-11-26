@@ -9,7 +9,6 @@ import (
 	"taskmanager/internal/constants"
 )
 
-// Admin is the administrator-specific view of a user account.
 type Admin User
 
 func (Admin) TableName() string { return "users" }

@@ -2,7 +2,6 @@ package models
 
 import "time"
 
-// Manager is the project-manager-specific view of a user account.
 type Manager User
 
 func (Manager) TableName() string { return "users" }

@@ -11,7 +11,6 @@ import (
 	"taskmanager/internal/models"
 )
 
-// ManagerUseCase is the project-management application contract.
 type ManagerUseCase interface {
 	CreateProject(context.Context, *models.Project) error
 	UpdateProject(context.Context, uint, uint, models.Project) (models.Project, error)
@@ -30,7 +29,6 @@ type ManagerUseCase interface {
 	ListComments(context.Context, uint, uint) ([]models.TaskComment, error)
 }
 
-// ManagerService owns manager-specific project and task use cases.
 type ManagerService struct {
 	users    UserExistenceRepository
 	projects ProjectRepository

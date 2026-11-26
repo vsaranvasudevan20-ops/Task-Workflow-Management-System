@@ -8,7 +8,6 @@ import (
 	"github.com/gin-gonic/gin"
 )
 
-// RegisterManagerRoutes registers manager project and task mutation routes.
 func RegisterManagerRoutes(api *gin.RouterGroup, jwtAuth *middleware.JWTAuth, handler *handlers.ManagerHandler) {
 	protected := api.Group("/")
 	protected.Use(jwtAuth.Middleware())

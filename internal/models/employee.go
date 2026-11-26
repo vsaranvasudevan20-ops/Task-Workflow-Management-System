@@ -2,7 +2,6 @@ package models
 
 import "time"
 
-// Employee is the employee-specific view of a user account.
 type Employee User
 
 func (Employee) TableName() string { return "users" }

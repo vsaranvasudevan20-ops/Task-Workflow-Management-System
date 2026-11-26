@@ -1,6 +1,5 @@
 package constants
 
-// Token types and authentication context keys.
 const (
 	TokenTypeAccess     = "access"
 	TokenTypeRefresh    = "refresh"
@@ -12,7 +11,6 @@ const (
 	BearerScheme        = "Bearer"
 )
 
-// HTTP routes.
 const (
 	RouteHealth            = "/health"
 	RouteAPIBase           = "/api/v1"
@@ -37,7 +35,6 @@ const (
 	RouteAuditLogs         = "/audit-logs"
 )
 
-// Route, request, query, and context field names.
 const (
 	FieldID               = "id"
 	FieldUserID           = "user_id"
@@ -68,7 +65,6 @@ const (
 	FieldCreatedAt        = "created_at"
 )
 
-// Defaults and limits.
 const (
 	DefaultJWTSecret      = "task-manager-default-secret"
 	DefaultPage           = "1"
@@ -81,7 +77,6 @@ const (
 	HealthStatusOK        = "ok"
 )
 
-// Configuration keys.
 const (
 	EnvAppPort       = "APP_PORT"
 	EnvGinMode       = "GIN_MODE"
@@ -92,5 +87,4 @@ const (
 	ConfigFile       = "config.yml"
 )
 
-// Notification values.
 const NotificationTypeOverdue = "overdue"

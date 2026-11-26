@@ -12,7 +12,6 @@ import (
 	"taskmanager/internal/models"
 )
 
-// ManagerRepository exposes manager-specific persistence operations.
 type ManagerRepository struct {
 	DB *gorm.DB
 }

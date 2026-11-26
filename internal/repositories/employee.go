@@ -8,12 +8,10 @@ import (
 	"gorm.io/gorm"
 )
 
-// EmployeeRepository exposes employee-specific persistence operations.
 type EmployeeRepository struct {
 	DB *gorm.DB
 }
 
-// AddComment adds a comment to a task.
 func (r *EmployeeRepository) AddComment(ctx context.Context, comment *models.TaskComment) error {
 	return logRepositoryError("Employee.AddComment", r.DB.WithContext(ctx).Create(comment).Error)
 }

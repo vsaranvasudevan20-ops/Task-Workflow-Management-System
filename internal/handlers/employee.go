@@ -10,7 +10,6 @@ import (
 	"github.com/gin-gonic/gin"
 )
 
-// EmployeeHandler exposes handlers available to employees.
 type EmployeeHandler struct {
 	*Handler
 	EmployeeService services.EmployeeUseCase

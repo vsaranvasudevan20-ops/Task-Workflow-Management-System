@@ -11,7 +11,6 @@ import (
 	"github.com/gin-gonic/gin"
 )
 
-// AdminHandler exposes the handlers available to administrators.
 type AdminHandler struct {
 	*Handler
 	AdminService services.AdminUseCase

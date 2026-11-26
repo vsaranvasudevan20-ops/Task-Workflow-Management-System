@@ -8,7 +8,6 @@ import (
 	"github.com/gin-gonic/gin"
 )
 
-// RegisterAdminRoutes registers administrator-only routes.
 func RegisterAdminRoutes(api *gin.RouterGroup, jwtAuth *middleware.JWTAuth, handler *handlers.AdminHandler) {
 	protected := api.Group("/")
 	protected.Use(jwtAuth.Middleware())

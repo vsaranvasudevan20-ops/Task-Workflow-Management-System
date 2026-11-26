@@ -12,7 +12,6 @@ import (
 	"golang.org/x/crypto/bcrypt"
 )
 
-// AdminUseCase is the administrator-facing application contract.
 type AdminUseCase interface {
 	CreateUser(context.Context, string, string, string, string) (models.User, error)
 	UpdateUser(context.Context, uint, *string, *string, *string, *bool) (models.User, error)
@@ -28,7 +27,6 @@ type AdminUseCase interface {
 	ListComments(context.Context, uint) ([]models.TaskComment, error)
 }
 
-// AdminService owns administrator user and audit use cases.
 type AdminService struct {
 	users   AdminUserRepository
 	queries QueryRepository

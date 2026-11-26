@@ -8,7 +8,6 @@ import (
 	"github.com/gin-gonic/gin"
 )
 
-// RegisterEmployeeRoutes registers employee task update and comment routes.
 func RegisterEmployeeRoutes(api *gin.RouterGroup, jwtAuth *middleware.JWTAuth, handler *handlers.EmployeeHandler) {
 	protected := api.Group("/")
 	protected.Use(jwtAuth.Middleware())

@@ -10,7 +10,6 @@ import (
 	"taskmanager/internal/models"
 )
 
-// EmployeeUseCase is the employee-facing application contract.
 type EmployeeUseCase interface {
 	ListAssignedTasks(context.Context, uint, string, string, string, string, int, int) ([]models.Task, int64, error)
 	UpdateAssignedTask(context.Context, uint, uint, models.Task) (models.Task, error)
@@ -21,7 +20,6 @@ type EmployeeUseCase interface {
 	GetTask(context.Context, uint, uint) (models.Task, error)
 }
 
-// EmployeeService owns employee assigned-task and comment use cases.
 type EmployeeService struct {
 	queries QueryRepository
 	tasks   EmployeeTaskRepository

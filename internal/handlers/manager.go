@@ -10,7 +10,6 @@ import (
 	"github.com/gin-gonic/gin"
 )
 
-// ManagerHandler exposes project and task handlers available to managers.
 type ManagerHandler struct {
 	*Handler
 	ManagerService services.ManagerUseCase
