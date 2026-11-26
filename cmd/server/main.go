@@ -39,30 +39,7 @@ func main() {
 		log.Fatalf("%s: %v", constants.LogDatabaseMigrateFail, err)
 	}
 	log.Printf("%s", constants.LogDatabaseMigrated)
-	baseRepository := &repositories.Repository{DB: db}
-	adminRepository := &repositories.AdminRepository{DB: db}
-	managerRepository := &repositories.ManagerRepository{DB: db}
-	employeeRepository := &repositories.EmployeeRepository{DB: db}
-	accessTTL, err := time.ParseDuration(cfg.JWTAccessTTL)
-	if err != nil {
-		accessTTL = 0
-	}
-	refreshTTL, err := time.ParseDuration(cfg.JWTRefreshTTL)
-	if err != nil {
-		refreshTTL = 0
-	}
-	jwtAuth := middleware.NewJWTAuthWithTTL(cfg.JWTSecret, accessTTL, refreshTTL)
-
-	sharedService := services.New(baseRepository, jwtAuth)
-	adminService := services.NewAdminServiceWithRepositories(adminRepository, baseRepository, adminRepository)
-	managerService := services.NewManagerServiceWithRepositories(baseRepository, managerRepository, managerRepository, baseRepository, baseRepository)
-	employeeService := services.NewEmployeeServiceWithRepositories(baseRepository, employeeRepository, baseRepository)
-
-	server := &http.Server{
-		Addr:              ":" + cfg.Port,
-		Handler:           routes.New(sharedService, adminService, managerService, employeeService, jwtAuth),
-		ReadHeaderTimeout: 5 * time.Second,
-	}
+	server := buildServer(cfg, db)
 	go func() {
 		log.Printf("%s address=:%s url=http://localhost:%s", constants.LogServerStart, cfg.Port, cfg.Port)
 		if err := server.ListenAndServe(); err != nil && !errors.Is(err, http.ErrServerClosed) {
@@ -70,7 +47,7 @@ func main() {
 		}
 	}()
 	workerContext, cancelWorkers := context.WithCancel(context.Background())
-	workers.StartOverdueWorker(workerContext, baseRepository, time.Minute)
+	workers.StartOverdueWorker(workerContext, &repositories.Repository{DB: db}, time.Minute)
 	stop, cancel := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer cancel()
 	<-stop.Done()
@@ -88,5 +65,37 @@ func main() {
 		log.Printf("%s: %v", constants.LogDatabaseCloseFail, err)
 	} else {
 		log.Printf("%s", constants.LogDatabaseClosed)
+	}
+}
+
+func parseDurationOrZero(raw string) time.Duration {
+	value, err := time.ParseDuration(raw)
+	if err != nil {
+		return 0
+	}
+	return value
+}
+
+func buildServer(cfg config.Config, db *gorm.DB) *http.Server {
+	baseRepository := &repositories.Repository{DB: db}
+	adminRepository := &repositories.AdminRepository{DB: db}
+	managerRepository := &repositories.ManagerRepository{DB: db}
+	employeeRepository := &repositories.EmployeeRepository{DB: db}
+
+	jwtAuth := middleware.NewJWTAuthWithTTL(
+		cfg.JWTSecret,
+		parseDurationOrZero(cfg.JWTAccessTTL),
+		parseDurationOrZero(cfg.JWTRefreshTTL),
+	)
+
+	sharedService := services.New(baseRepository, jwtAuth)
+	adminService := services.NewAdminServiceWithRepositories(adminRepository, baseRepository, adminRepository)
+	managerService := services.NewManagerServiceWithRepositories(baseRepository, managerRepository, managerRepository, baseRepository, baseRepository)
+	employeeService := services.NewEmployeeServiceWithRepositories(baseRepository, employeeRepository, baseRepository)
+
+	return &http.Server{
+		Addr:              ":" + cfg.Port,
+		Handler:           routes.New(sharedService, adminService, managerService, employeeService, jwtAuth),
+		ReadHeaderTimeout: 5 * time.Second,
 	}
 }
