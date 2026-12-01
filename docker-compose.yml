@@ -1,0 +1,41 @@
+services:
+
+  backend:
+    build: .
+    container_name: taskmanager-backend
+
+    ports:
+      - "8080:8080"
+
+    environment:
+      APP_PORT: "8080"
+      GIN_MODE: "release"
+      DATABASE_URL: "postgres://postgres:admin123@db:5432/taskmanager?sslmode=disable"
+
+    depends_on:
+      db:
+        condition: service_healthy
+
+  db:
+    image: postgres:17
+    container_name: taskmanager-db
+
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: admin123
+      POSTGRES_DB: taskmanager
+
+    ports:
+      - "5432:5432"
+
+    volumes:
+      - taskmanager_data:/var/lib/postgresql/data
+
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d taskmanager"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  taskmanager_data:
