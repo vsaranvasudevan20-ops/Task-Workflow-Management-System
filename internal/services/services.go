@@ -102,7 +102,7 @@ type Service struct {
 
 func New(users UserRepository, jwt *middleware.JWTAuth) *Service {
 	if jwt == nil {
-		jwt = middleware.NewJWTAuth(constants.DefaultJWTSecret)
+		jwt = middleware.NewJWTAuth("")
 	}
 	return &Service{users: users, jwt: jwt}
 }

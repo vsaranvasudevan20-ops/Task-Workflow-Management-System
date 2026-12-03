@@ -1,6 +1,6 @@
 port: "8080"
 gin_mode: "release"
-database_url: "postgres://postgres:postgres@localhost:5432/taskmanager?sslmode=disable"
-jwt_secret: "super-secret-task-manager-key"
+database_url: ""
+jwt_secret: ""
 jwt_access_ttl: "15m"
 jwt_refresh_ttl: "168h"

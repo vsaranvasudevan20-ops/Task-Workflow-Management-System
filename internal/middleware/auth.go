@@ -2,11 +2,15 @@ package middleware
 
 import (
 	"context"
+	"crypto/rand"
+	"encoding/base64"
 	"errors"
+	"fmt"
 	"log"
 	"net/http"
 	"strconv"
 	"strings"
+	"sync"
 	"time"
 
 	"taskmanager/internal/constants"
@@ -44,7 +48,10 @@ func NewJWTAuth(secret string) *JWTAuth {
 
 func NewJWTAuthWithTTL(secret string, accessTTL, refreshTTL time.Duration) *JWTAuth {
 	if secret == "" {
-		secret = constants.DefaultJWTSecret
+		bytes := make([]byte, 32)
+		if _, err := rand.Read(bytes); err == nil {
+			secret = base64.RawURLEncoding.EncodeToString(bytes)
+		}
 	}
 	if accessTTL <= 0 {
 		accessTTL = defaultAccessTTL
@@ -196,6 +203,18 @@ func bearerToken(c *gin.Context) (string, error) {
 	return strings.TrimSpace(parts[1]), nil
 }
 
+func SecurityHeaders() gin.HandlerFunc {
+	return func(c *gin.Context) {
+		c.Header("X-Content-Type-Options", "nosniff")
+		c.Header("X-Frame-Options", "DENY")
+		c.Header("Referrer-Policy", "strict-origin-when-cross-origin")
+		c.Header("Permissions-Policy", "camera=(), microphone=(), geolocation=()")
+		c.Header("Content-Security-Policy", "default-src 'none'; frame-ancestors 'none'; base-uri 'none'")
+		c.Header("Strict-Transport-Security", "max-age=31536000; includeSubDomains")
+		c.Next()
+	}
+}
+
 func containsRole(role string, allowed []string) bool {
 	for _, item := range allowed {
 		if item == role {
@@ -250,5 +269,44 @@ func AuditLogger() gin.HandlerFunc {
 			time.Since(start),
 			c.ClientIP(),
 		)
+	}
+}
+
+type rateLimitEntry struct {
+	count   int
+	resetAt time.Time
+}
+
+// AuthRateLimit limits authentication attempts per client IP.
+func AuthRateLimit(maxAttempts int, window time.Duration) gin.HandlerFunc {
+	var mu sync.Mutex
+	entries := make(map[string]*rateLimitEntry)
+
+	return func(c *gin.Context) {
+		if c.Request.Method != http.MethodPost {
+			c.Next()
+			return
+		}
+
+		now := time.Now()
+		ip := c.ClientIP()
+
+		mu.Lock()
+		entry := entries[ip]
+		if entry == nil || !now.Before(entry.resetAt) {
+			entry = &rateLimitEntry{resetAt: now.Add(window)}
+			entries[ip] = entry
+		}
+		entry.count++
+		remaining := entry.count
+		mu.Unlock()
+
+		if remaining > maxAttempts {
+			c.Header("Retry-After", fmt.Sprintf("%d", int(time.Until(entry.resetAt).Seconds())))
+			c.AbortWithStatusJSON(http.StatusTooManyRequests, gin.H{"error": gin.H{"message": "too many requests"}})
+			return
+		}
+
+		c.Next()
 	}
 }

@@ -8,7 +8,8 @@ services:
       - "80:80"
       - "443:443"
     volumes:
-      - nginx_certs:/etc/nginx/certs
+      - "${TLS_CERT_PATH:?Set TLS_CERT_PATH in .env}:/etc/nginx/certs/server.crt:ro"
+      - "${TLS_KEY_PATH:?Set TLS_KEY_PATH in .env}:/etc/nginx/certs/server.key:ro"
     depends_on:
       backend:
         condition: service_healthy
@@ -16,6 +17,7 @@ services:
   backend:
     build: .
     container_name: taskmanager-backend
+    restart: unless-stopped
 
     expose:
       - "8080"
@@ -23,7 +25,12 @@ services:
     environment:
       APP_PORT: "8080"
       GIN_MODE: "release"
-      DATABASE_URL: "postgres://postgres:admin123@db:5432/taskmanager?sslmode=disable"
+      POSTGRES_USER: "${POSTGRES_USER:?Set POSTGRES_USER in .env}"
+      POSTGRES_DB: "${POSTGRES_DB:-taskmanager}"
+      DATABASE_URL: "postgres://${POSTGRES_USER:?Set POSTGRES_USER in .env}:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}@db:5432/${POSTGRES_DB:-taskmanager}?sslmode=disable"
+      JWT_SECRET: "${JWT_SECRET:?Set JWT_SECRET in .env}"
+      JWT_ACCESS_TTL: "${JWT_ACCESS_TTL:-15m}"
+      JWT_REFRESH_TTL: "${JWT_REFRESH_TTL:-168h}"
 
     depends_on:
       db:
@@ -32,24 +39,21 @@ services:
   db:
     image: postgres:17
     container_name: taskmanager-db
+    restart: unless-stopped
 
     environment:
-      POSTGRES_USER: postgres
-      POSTGRES_PASSWORD: admin123
-      POSTGRES_DB: taskmanager
-
-    ports:
-      - "5432:5432"
+      POSTGRES_USER: "${POSTGRES_USER:?Set POSTGRES_USER in .env}"
+      POSTGRES_PASSWORD: "${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}"
+      POSTGRES_DB: "${POSTGRES_DB:-taskmanager}"
 
     volumes:
       - taskmanager_data:/var/lib/postgresql/data
 
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U postgres -d taskmanager"]
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
       interval: 5s
       timeout: 5s
       retries: 5
 
 volumes:
   taskmanager_data:
-  nginx_certs:

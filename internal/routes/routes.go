@@ -3,6 +3,7 @@ package routes
 import (
 	"log"
 	"net/http"
+	"time"
 
 	"taskmanager/internal/constants"
 	"taskmanager/internal/handlers"
@@ -22,6 +23,7 @@ func New(
 	router := gin.New()
 	router.Use(gin.Recovery())
 	router.Use(middleware.AuditLogger())
+	router.Use(middleware.SecurityHeaders())
 
 	handler := &handlers.Handler{Service: sharedService}
 	adminHandler := &handlers.AdminHandler{Handler: handler, AdminService: adminService}
@@ -34,10 +36,12 @@ func New(
 
 	router.GET(constants.RouteHealth, handler.Health)
 
+	authRateLimit := middleware.AuthRateLimit(10, time.Minute)
+
 	api := router.Group(constants.RouteAPIBase)
-	api.POST(constants.RouteAuthRegister, handler.Register)
-	api.POST(constants.RouteAuthLogin, handler.Login)
-	api.POST(constants.RouteAuthRefresh, handler.RefreshToken)
+	api.POST(constants.RouteAuthRegister, authRateLimit, handler.Register)
+	api.POST(constants.RouteAuthLogin, authRateLimit, handler.Login)
+	api.POST(constants.RouteAuthRefresh, authRateLimit, handler.RefreshToken)
 
 	protected := api.Group("/")
 	protected.Use(jwtAuth.Middleware())

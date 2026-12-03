@@ -66,7 +66,6 @@ const (
 )
 
 const (
-	DefaultJWTSecret      = "task-manager-default-secret"
 	DefaultPage           = "1"
 	DefaultPageSize       = "20"
 	DefaultAuditLimit     = "50"
