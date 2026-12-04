@@ -52,9 +52,32 @@ func (s *stubOverdueRepo) CreateNotification(_ context.Context, notification *mo
 	return nil
 }
 
-func captureWorkerLogs(t *testing.T) *bytes.Buffer {
+type synchronizedBuffer struct {
+	mu  sync.Mutex
+	buf bytes.Buffer
+}
+
+func (b *synchronizedBuffer) Write(p []byte) (int, error) {
+	b.mu.Lock()
+	defer b.mu.Unlock()
+	return b.buf.Write(p)
+}
+
+func (b *synchronizedBuffer) String() string {
+	b.mu.Lock()
+	defer b.mu.Unlock()
+	return b.buf.String()
+}
+
+func (b *synchronizedBuffer) Reset() {
+	b.mu.Lock()
+	defer b.mu.Unlock()
+	b.buf.Reset()
+}
+
+func captureWorkerLogs(t *testing.T) *synchronizedBuffer {
 	t.Helper()
-	var buf bytes.Buffer
+	var buf synchronizedBuffer
 	prevWriter := log.Writer()
 	prevFlags := log.Flags()
 	log.SetOutput(&buf)
