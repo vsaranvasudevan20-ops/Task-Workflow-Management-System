@@ -38,8 +38,8 @@ func Load() (Config, error) {
 	}
 
 	return Config{
-		Port:          env(constants.EnvAppPort, fallbackString(yamlCfg.Port, "8080")),
-		GinMode:       env(constants.EnvGinMode, fallbackString(yamlCfg.GinMode, "release")),
+		Port:          env(constants.EnvAppPort, yamlCfg.Port),
+		GinMode:       env(constants.EnvGinMode, yamlCfg.GinMode),
 		DatabaseURL:   env(constants.EnvDatabaseURL, yamlCfg.DatabaseURL),
 		JWTSecret:     env(constants.EnvJWTSecret, yamlCfg.JWTSecret),
 		JWTAccessTTL:  env(constants.EnvJWTAccessTTL, yamlCfg.JWTAccessTTL),
