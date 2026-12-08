@@ -64,13 +64,6 @@ func readYAMLConfig() (fileConfig, error) {
 	return cfg, nil
 }
 
-func fallbackString(value, defaultValue string) string {
-	if value != "" {
-		return value
-	}
-	return defaultValue
-}
-
 func env(key, fallback string) string {
 	if value := os.Getenv(key); value != "" {
 		return value
