@@ -7,7 +7,6 @@ import (
 
 	"taskmanager/internal/constants"
 
-	"github.com/joho/godotenv"
 	"gopkg.in/yaml.v3"
 )
 
@@ -30,20 +29,18 @@ type fileConfig struct {
 }
 
 func Load() (Config, error) {
-	_ = godotenv.Load()
-
 	yamlCfg, err := readYAMLConfig()
 	if err != nil {
 		return Config{}, fmt.Errorf("%s: %w", constants.ErrorConfigLoadFailed, err)
 	}
 
 	return Config{
-		Port:          env(constants.EnvAppPort, yamlCfg.Port),
-		GinMode:       env(constants.EnvGinMode, yamlCfg.GinMode),
-		DatabaseURL:   env(constants.EnvDatabaseURL, yamlCfg.DatabaseURL),
-		JWTSecret:     env(constants.EnvJWTSecret, yamlCfg.JWTSecret),
-		JWTAccessTTL:  env(constants.EnvJWTAccessTTL, yamlCfg.JWTAccessTTL),
-		JWTRefreshTTL: env(constants.EnvJWTRefreshTTL, yamlCfg.JWTRefreshTTL),
+		Port:          yamlCfg.Port,
+		GinMode:       yamlCfg.GinMode,
+		DatabaseURL:   yamlCfg.DatabaseURL,
+		JWTSecret:     yamlCfg.JWTSecret,
+		JWTAccessTTL:  yamlCfg.JWTAccessTTL,
+		JWTRefreshTTL: yamlCfg.JWTRefreshTTL,
 	}, nil
 }
 
@@ -62,11 +59,4 @@ func readYAMLConfig() (fileConfig, error) {
 	}
 
 	return cfg, nil
-}
-
-func env(key, fallback string) string {
-	if value := os.Getenv(key); value != "" {
-		return value
-	}
-	return fallback
 }
